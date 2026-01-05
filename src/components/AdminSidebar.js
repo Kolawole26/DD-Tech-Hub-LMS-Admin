@@ -32,6 +32,9 @@ export default function AdminSidebar() {
     { id: 'courses', label: 'Course Management', icon: BookOpen, href: '/courses' },
     { id: 'scheduling', label: 'Class Scheduling', icon: Calendar, href: '/scheduling' },
     { id: 'assessments', label: 'Assessment Management', icon: FileText, href: '/assessments' },
+    // add for teacher and teams
+    { id: 'teachers', label: 'Teacher Management', icon: School, href: '/teachers' },
+    { id: 'teams', label: 'Team Management', icon: Users, href: '/teams' },
     { id: 'certificates', label: 'Certificate Generation', icon: Award, href: '/certificates' },
     { id: 'analytics', label: 'Dashboard & Analytics', icon: BarChart3, href: '/analytics' },
     { id: 'communications', label: 'Communication & Support', icon: MessageSquare, href: '/communications' },

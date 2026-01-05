@@ -89,20 +89,11 @@ export default function SettingManagement() {
     <div className=" bg-gray-50 p-4 md:p-6">
       <div className="">
         {/* Header */}
-              <div className="bg-gradient-to-r from-primary-dark to-primary rounded-2xl p-6 text-white mb-4">
+      <div className="bg-gradient-to-r from-primary-dark to-primary rounded-2xl p-6 text-white mb-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold mb-2">Account Settings</h1>
             <p className="text-primary-lighter">Manage your account information and preferences</p>
-          </div>
-          <div className="mt-4 md:mt-0">
-            {/* <button
-              onClick={handleSave}
-              disabled={saving}
-              className="px-6 py-3 bg-white text-gray-800 hover:bg-gray-100 font-semibold rounded-lg disabled:opacity-50"
-            >
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button> */}
           </div>
         </div>
       </div>
