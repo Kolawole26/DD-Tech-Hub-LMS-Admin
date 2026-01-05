@@ -38,6 +38,10 @@ export default function LoginPage() {
       return;
     }
 
+        setTimeout(() => {
+          router.push('/');
+        }, 1000);
+
     // Simulate API call
     setTimeout(() => {
       // Mock login logic
@@ -57,6 +61,7 @@ export default function LoginPage() {
       setIsLoading(false);
     }, 1500);
   };
+
 
   const handleDemoLogin = (role) => {
     setFormData({
@@ -83,17 +88,17 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col justify-between p-12 text-white h-full">
           <div>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center">
-                <BookOpen className="text-primary-dark" size={28} />
-              </div>
+                        <div className=" bg-white rounded-xl">
+                          <Image src="/assets/images/ddTechLogo.png" alt="logo" width="50" height="50" className="w-[80px] p-0" />
+                        </div>
               <div>
-                <h1 className="text-2xl font-bold">EduTech</h1>
+                <h1 className="text-2xl font-bold">DDTech</h1>
                 <p className="text-primary-lighter text-sm">Learning Platform</p>
               </div>
             </div>
 
             <div className="mt-20">
-              <h2 className="text-4xl font-bold mb-6">Welcome to EduTech Admin</h2>
+              <h2 className="text-4xl font-bold mb-6">Welcome to DDTech Admin</h2>
               <p className="text-xl text-primary-lighter mb-10">
                 Manage your educational platform with powerful tools and analytics
               </p>
@@ -154,7 +159,7 @@ export default function LoginPage() {
             <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-dark rounded-2xl mb-4">
               <BookOpen className="text-white" size={32} />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">EduTech Admin</h1>
+            <h1 className="text-3xl font-bold text-gray-900">DDTech Admin</h1>
             <p className="text-gray-600 mt-2">Sign in to your admin dashboard</p>
           </div>
 
@@ -164,7 +169,7 @@ export default function LoginPage() {
           </div>
 
           {/* Demo Login Buttons */}
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          {/* <div className="grid grid-cols-3 gap-3 mb-6">
             <button
               onClick={() => handleDemoLogin('admin')}
               className="bg-blue-50 text-blue-700 px-3 py-2 rounded-lg text-sm hover:bg-blue-100 transition-colors border border-blue-100"
@@ -183,7 +188,7 @@ export default function LoginPage() {
             >
               Moderator
             </button>
-          </div>
+          </div> */}
 
           <form onSubmit={handleSubmit}>
             {/* Email Field */}
@@ -254,7 +259,7 @@ export default function LoginPage() {
             </div>
 
             {/* Error/Success Messages */}
-            {error && (
+            {/* {error && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
                 <AlertCircle className="text-red-500 mt-0.5 flex-shrink-0" size={18} />
                 <span className="text-sm text-red-700">{error}</span>
@@ -266,7 +271,7 @@ export default function LoginPage() {
                 <CheckCircle className="text-green-500 mt-0.5 flex-shrink-0" size={18} />
                 <span className="text-sm text-green-700">{success}</span>
               </div>
-            )}
+            )} */}
 
             {/* Login Button */}
             <button
@@ -289,14 +294,14 @@ export default function LoginPage() {
           </form>
 
           {/* Divider */}
-          <div className="flex items-center my-8">
+          {/* <div className="flex items-center my-8">
             <div className="flex-1 border-t border-gray-300"></div>
             <span className="mx-4 text-sm text-gray-500">Or continue with</span>
             <div className="flex-1 border-t border-gray-300"></div>
-          </div>
+          </div> */}
 
           {/* Social Login */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
+          {/* <div className="grid grid-cols-2 gap-3 mb-6">
             <button className="flex items-center justify-center gap-2 border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -312,10 +317,10 @@ export default function LoginPage() {
               </svg>
               Microsoft
             </button>
-          </div>
+          </div> */}
 
           {/* Sign Up Link */}
-          <div className="text-center">
+          {/* <div className="text-center">
             <p className="text-gray-600 text-sm">
               Don't have an account?{' '}
               <Link 
@@ -325,7 +330,7 @@ export default function LoginPage() {
                 Request Access
               </Link>
             </p>
-          </div>
+          </div> */}
 
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-gray-200">
@@ -344,7 +349,7 @@ export default function LoginPage() {
               </Link>
             </div>
             <p className="text-center text-gray-500 text-xs mt-4">
-              © 2024 EduTech Admin. All rights reserved.
+              © 2024 DDTech Admin. All rights reserved.
             </p>
           </div>
         </div>
