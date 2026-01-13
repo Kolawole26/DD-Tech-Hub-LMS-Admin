@@ -1,6 +1,7 @@
 'use client';
 
 import { BarChart3, Users, BookOpen, Award, TrendingUp, DollarSign, Clock, CheckCircle } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   const stats = [
@@ -14,8 +15,6 @@ export default function DashboardPage() {
     { id: 1, action: 'New course added', user: 'Web Development', time: '10 min ago' },
     { id: 2, action: 'Certificate generated', user: 'John Doe', time: '25 min ago' },
     { id: 3, action: 'Assessment graded', user: 'Data Science Quiz', time: '1 hour ago' },
-    { id: 4, action: 'User registered', user: 'Sarah Johnson', time: '2 hours ago' },
-    { id: 5, action: 'Class scheduled', user: 'React Masterclass', time: '3 hours ago' },
   ];
 
   return (
@@ -116,29 +115,29 @@ export default function DashboardPage() {
       <div className="bg-white rounded-2xl shadow-sm p-6">
         <h2 className="text-xl font-bold text-gray-800 mb-6">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <button className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
+          <Link href="/courses" className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
             <BookOpen size={32} className="mb-3" />
             <span className="font-semibold text-lg">Manage Courses</span>
             <span className="text-sm opacity-90 mt-1">Add/Edit courses</span>
-          </button>
+          </Link>
           
-          <button className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
+          <Link href="/teams" className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
             <Users size={32} className="mb-3" />
-            <span className="font-semibold text-lg">User Management</span>
-            <span className="text-sm opacity-90 mt-1">View all users</span>
-          </button>
+            <span className="font-semibold text-lg">Team Management</span>
+            <span className="text-sm opacity-90 mt-1">View all teams</span>
+          </Link>
           
-          <button className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
+          <Link href="/certificates" className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
             <Award size={32} className="mb-3" />
             <span className="font-semibold text-lg">Certificates</span>
             <span className="text-sm opacity-90 mt-1">Generate certificates</span>
-          </button>
+          </Link>
           
-          <button className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
+          <Link href="/analytics" className="bg-primary-dark hover:bg-primary-light hover:text-primary-dark text-white p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all">
             <TrendingUp size={32} className="mb-3" />
             <span className="font-semibold text-lg">Analytics</span>
             <span className="text-sm opacity-90 mt-1">View reports</span>
-          </button>
+          </Link>
         </div>
       </div>
     </div>
