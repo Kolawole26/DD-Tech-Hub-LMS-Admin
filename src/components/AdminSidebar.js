@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePathname } from 'next/navigation';
 import Image from "next/image";
+import { useAuth } from '@/context/AuthContext';
 import {
   Home,
   BookOpen,
@@ -35,6 +36,7 @@ import {
   LogOut,
   Shield,
   ClipboardList,
+  User,
 } from 'lucide-react';
 
 export default function AdminSidebar() {
@@ -47,6 +49,12 @@ export default function AdminSidebar() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  
+  // Use AuthContext instead of direct localStorage
+  const { user, logout, isAuthenticated } = useAuth();
+
+  // Load user info from AuthContext
+  const userInfo = user;
 
   const toggleDropdown = (dropdown) => {
     setOpenDropdowns(prev => ({
@@ -60,14 +68,66 @@ export default function AdminSidebar() {
   };
 
   const confirmLogout = () => {
+    logout(); // Use logout from AuthContext
     setShowLogoutConfirm(false);
-    // Add your logout logic here (clear tokens, etc.)
-    router.push('/login');
   };
 
   const cancelLogout = () => {
     setShowLogoutConfirm(false);
   };
+
+  // Format user name
+  const getUserFullName = () => {
+    if (!userInfo) return 'Administrator';
+    const firstName = userInfo.first_name || '';
+    const lastName = userInfo.last_name || '';
+    return `${firstName} ${lastName}`.trim() || 'Administrator';
+  };
+
+  // Get user email
+  const getUserEmail = () => {
+    if (!userInfo) return 'admin@example.com';
+    return userInfo.email || 'admin@example.com';
+  };
+
+  // Get user role with proper formatting
+  const getUserRole = () => {
+    if (!userInfo) return 'Administrator';
+    
+    if (userInfo.role) {
+      const role = userInfo.role;
+      return role === 'Super Admin' ? 'Super Admin' : 
+             role === 'Admin' ? 'Administrator' : 
+             role.charAt(0).toUpperCase() + role.slice(1);
+    }
+    
+    return userInfo.type || 'Administrator';
+  };
+
+  // Get user status badge
+  const getUserStatus = () => {
+    if (!userInfo) return null;
+    
+    if (userInfo.status === true || userInfo.status === 'active') {
+      return {
+        text: 'Active',
+        color: 'bg-green-500',
+        textColor: 'text-green-500',
+        bgColor: 'bg-green-50',
+        borderColor: 'border-green-200'
+      };
+    }
+    
+    return {
+      text: 'Inactive',
+      color: 'bg-gray-400',
+      textColor: 'text-gray-500',
+      bgColor: 'bg-gray-50',
+      borderColor: 'border-gray-200'
+    };
+  };
+
+  const statusBadge = getUserStatus();
 
   // Academic Management Dropdown Items
   const academicManagementItems = [
@@ -95,6 +155,13 @@ export default function AdminSidebar() {
     email: 'info@ddsa-live.com',
     phone: '(+234) 703 3674 823'
   };
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated && pathname !== '/login') {
+      router.push('/login');
+    }
+  }, [isAuthenticated, pathname, router]);
 
   return (
     <>
@@ -300,6 +367,20 @@ export default function AdminSidebar() {
           {/* Direct Links */}
           <div className="mt-6 pt-4 border-t border-primary-light/30 space-y-2">
             <Link
+              href="/profile"
+              className={`
+                w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors border border-primary-lighter
+                ${pathname === '/profile'
+                  ? 'bg-primary-lighter border border-primary-light text-primary-dark' 
+                  : 'text-white hover:text-primary-dark hover:bg-primary-lighter'
+                }
+              `}
+            >
+              <User size={20} />
+              <span>My Profile</span>
+            </Link>
+
+            <Link
               href="/settings"
               className={`
                 w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors border border-primary-lighter
@@ -343,13 +424,36 @@ export default function AdminSidebar() {
 
         {/* Admin Profile Section */}
         <div className="flex-shrink-0 w-full p-4 border-t border-primary-light">
-          <div className="flex items-center space-x-3 p-3 bg-primary-lighter rounded-lg">
-            <div className="w-10 h-10 bg-primary-dark rounded-full flex items-center justify-center">
-              <Shield size={20} className="text-white" />
-            </div>
-            <div className="flex-1">
-              <p className="font-medium text-primary-dark">System Administrator</p>
-              <p className="text-sm text-primary-dark">Super Admin Access</p>
+          <div className="bg-primary-lighter rounded-lg overflow-hidden">
+            <div className="p-3">
+              <div className="flex items-center space-x-3">
+                <div className="relative">
+                  <div className="w-10 h-10 bg-primary-dark rounded-full flex items-center justify-center">
+                    <User size={20} className="text-white" />
+                  </div>
+                  {statusBadge && (
+                    <span className={`absolute -bottom-1 -right-1 w-3 h-3 ${statusBadge.color} border-2 border-primary-lighter rounded-full`}></span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-primary-dark truncate">
+                    {getUserFullName()}
+                  </p>
+                  <p className="text-sm text-primary-dark truncate">
+                    {getUserEmail()}
+                  </p>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="text-xs font-medium text-primary-dark/80">
+                      {getUserRole()}
+                    </span>
+                    {statusBadge && (
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusBadge.bgColor} ${statusBadge.textColor} border ${statusBadge.borderColor}`}>
+                        {statusBadge.text}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
