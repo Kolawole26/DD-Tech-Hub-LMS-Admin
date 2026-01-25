@@ -158,7 +158,7 @@ export default function CourseManagement() {
         next_class: selectedCourse.next_class || new Date().toISOString()
       };
 
-      const response = await api.put(`/courses/${selectedCourse._id}`, payload);
+      const response = await api.patch(`/courses/${selectedCourse._id}`, payload);
       
       if (response.status === 200) {
         setSuccess('Course updated successfully!');

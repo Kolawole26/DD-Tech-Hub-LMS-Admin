@@ -235,7 +235,7 @@ export default function TeachersManagement() {
   // Update teacher status
   const handleUpdateStatus = async (teacherId, newStatus) => {
     try {
-      const response = await api.put(`/teachers/${teacherId}`, {
+      const response = await api.patch(`/teachers/${teacherId}`, {
         account_status: newStatus
       });
       

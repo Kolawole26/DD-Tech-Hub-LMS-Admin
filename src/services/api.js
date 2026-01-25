@@ -52,6 +52,29 @@ export const api = {
     return await response.json();
   },
 
+  async patch(endpoint, data, options = {}) {
+    const url = `${BASE_URL}${endpoint}`;
+    const token = getAuthToken();
+    
+    const response = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
+        ...options.headers,
+      },
+      body: JSON.stringify(data),
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  },
+
   async put(endpoint, data, options = {}) {
     const url = `${BASE_URL}${endpoint}`;
     const token = getAuthToken();

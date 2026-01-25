@@ -132,6 +132,7 @@ export default function AdminSidebar() {
   // Academic Management Dropdown Items
   const academicManagementItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/' },
+    { id: 'schools', label: 'Schools Management', icon: BookOpen, href: '/schools' },
     { id: 'courses', label: 'Course Management', icon: BookOpen, href: '/courses' },
     { id: 'scheduling', label: 'Class Scheduling', icon: Calendar, href: '/scheduling' },
     { id: 'assessments', label: 'Assessment Management', icon: ClipboardList, href: '/assessments' },
