@@ -1,9 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import { UserPlus, Users, Mail, Phone, Briefcase, Search, Filter, Check, X, MoreVertical, Edit2, Trash2, Shield, Eye, User, Globe, Calendar } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { UserPlus, Users, Mail, Phone, Briefcase, Search, Filter, Check, X, MoreVertical, Edit2, Trash2, Shield, Eye, User, Globe, Calendar, Loader2, AlertCircle } from 'lucide-react';
+import { api } from '@/services/api';
 
 export default function TeamsManagement() {
+  // API state
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 10,
+    pages: 1
+  });
+
+  // UI state
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -15,176 +29,278 @@ export default function TeamsManagement() {
 
   // New member form
   const [newMember, setNewMember] = useState({
-    name: '',
+    first_name: '',
+    last_name: '',
     email: '',
     phone: '',
-    role: 'member',
-    department: '',
-    joinDate: new Date().toISOString().split('T')[0]
+    role: 'Admin'
   });
 
-  // Sample team data with additional details for profiles
-  const [teamMembers, setTeamMembers] = useState([
-    { 
-      id: 1, 
-      name: 'Adebayo Johnson', 
-      email: 'adebayo@edutech.com', 
-      phone: '+234 812 345 6789', 
-      role: 'admin', 
-      department: 'Management', 
-      status: 'active', 
-      joinDate: '2023-01-15', 
-      avatar: 'AJ',
-      bio: 'Team lead with 5 years of experience in educational technology. Passionate about building effective teams.',
-      location: 'Lagos, Nigeria',
-      lastActive: '2024-01-10 14:30'
-    },
-    { 
-      id: 2, 
-      name: 'Chioma Okeke', 
-      email: 'chioma@edutech.com', 
-      phone: '+234 813 456 7890', 
-      role: 'moderator', 
-      department: 'Support', 
-      status: 'active', 
-      joinDate: '2023-03-22', 
-      avatar: 'CO',
-      bio: 'Support specialist dedicated to providing excellent user experience and resolving issues promptly.',
-      location: 'Abuja, Nigeria',
-      lastActive: '2024-01-10 10:15'
-    },
-    { 
-      id: 3, 
-      name: 'Emeka Nwosu', 
-      email: 'emeka@edutech.com', 
-      phone: '+234 814 567 8901', 
-      role: 'member', 
-      department: 'Technical', 
-      status: 'active', 
-      joinDate: '2023-05-10', 
-      avatar: 'EN',
-      bio: 'Full-stack developer specializing in React and Node.js. Enjoys solving complex technical challenges.',
-      location: 'Port Harcourt, Nigeria',
-      lastActive: '2024-01-10 16:45'
-    },
-    { 
-      id: 4, 
-      name: 'Fatima Bello', 
-      email: 'fatima@edutech.com', 
-      phone: '+234 815 678 9012', 
-      role: 'member', 
-      department: 'Content', 
-      status: 'inactive', 
-      joinDate: '2023-07-18', 
-      avatar: 'FB',
-      bio: 'Content creator focused on educational materials and course development.',
-      location: 'Ibadan, Nigeria',
-      lastActive: '2023-12-20 09:30'
-    },
-    { 
-      id: 5, 
-      name: 'Gabriel Adeyemi', 
-      email: 'gabriel@edutech.com', 
-      phone: '+234 816 789 0123', 
-      role: 'moderator', 
-      department: 'Sales', 
-      status: 'active', 
-      joinDate: '2023-09-05', 
-      avatar: 'GA',
-      bio: 'Sales executive with expertise in educational technology solutions and client relations.',
-      location: 'Kano, Nigeria',
-      lastActive: '2024-01-10 11:20'
-    },
-  ]);
-
   const departments = ['Management', 'Support', 'Technical', 'Content', 'Sales', 'Marketing', 'Academic'];
-  const roles = ['admin', 'moderator', 'member'];
+  const roles = ['Super Admin', 'Admin', 'Moderator', 'Member'];
 
-  const handleAddMember = (e) => {
-    e.preventDefault();
-    const newMemberData = {
-      ...newMember,
-      id: teamMembers.length + 1,
-      status: 'active',
-      avatar: newMember.name.split(' ').map(n => n[0]).join(''),
-      bio: '',
-      location: '',
-      lastActive: new Date().toISOString().split('T')[0] + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-    };
-    
-    setTeamMembers([...teamMembers, newMemberData]);
-    setNewMember({
-      name: '',
-      email: '',
-      phone: '',
-      role: 'member',
-      department: '',
-      joinDate: new Date().toISOString().split('T')[0]
-    });
-    setShowAddModal(false);
-    alert('Team member added successfully!');
+  // Fetch team members from API
+  const fetchTeamMembers = async (page = 1) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await api.get('/teams', {
+        params: { page, limit: pagination.limit }
+      });
+      
+      if (response.status === 200) {
+        setTeamMembers(response.data.data || []);
+        setPagination(response.data.metadata || {
+          total: 0,
+          page: 1,
+          limit: 10,
+          pages: 1
+        });
+      } else {
+        setError(response.message || 'Failed to fetch team members');
+      }
+    } catch (err) {
+      console.error('Error fetching team members:', err);
+      setError(err.message || 'Failed to load team members. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleEditMember = (member) => {
-    setEditingMember(member);
+  useEffect(() => {
+    fetchTeamMembers();
+  }, []);
+
+  // Handle adding new team member
+  const handleAddMember = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    
+    // Validate required fields
+    if (!newMember.first_name || !newMember.last_name || !newMember.email || !newMember.role) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      const payload = {
+        first_name: newMember.first_name,
+        last_name: newMember.last_name,
+        email: newMember.email,
+        role: newMember.role,
+        phone: newMember.phone || ''
+      };
+
+      const response = await api.post('/teams', payload);
+      
+      if (response.status === 200 || response.status === 201) {
+        setSuccess('Team member added successfully!');
+        setShowAddModal(false);
+        setNewMember({
+          first_name: '',
+          last_name: '',
+          email: '',
+          phone: '',
+          role: 'Admin'
+        });
+        fetchTeamMembers(pagination.page); // Refresh the list
+      } else {
+        setError(response.message || 'Failed to add team member');
+      }
+    } catch (err) {
+      console.error('Error adding team member:', err);
+      setError(err.message || 'Failed to add team member. Please try again.');
+    }
+  };
+
+  // Handle editing team member
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingMember) return;
+    
+    setError('');
+    setSuccess('');
+    
+    if (!editingMember.first_name || !editingMember.last_name) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      // Convert status string to boolean if needed
+      const statusValue = typeof editingMember.status === 'string' 
+        ? editingMember.status === 'true' 
+        : Boolean(editingMember.status);
+
+      const payload = {
+        first_name: editingMember.first_name,
+        last_name: editingMember.last_name,
+        phone: editingMember.phone || '',
+        status: statusValue
+      };
+
+      console.log('Sending payload:', payload); // Debug log
+
+      const response = await api.patch(`/teams/${editingMember._id}`, payload);
+      
+      if (response.status === 200) {
+        setSuccess('Team member updated successfully!');
+        setShowEditModal(false);
+        setEditingMember(null);
+        fetchTeamMembers(pagination.page); // Refresh the list
+      } else {
+        setError(response.message || 'Failed to update team member');
+      }
+    } catch (err) {
+      console.error('Error updating team member:', err);
+      setError(err.message || 'Failed to update team member. Please try again.');
+    }
+  };
+
+  // Handle deleting team member
+  const handleDeleteMember = async () => {
+    if (!selectedMember) return;
+
+    try {
+      const response = await api.delete(`/teams/${selectedMember._id}`);
+      
+      if (response.status === 200) {
+        setSuccess('Team member deleted successfully!');
+        setShowDeleteModal(false);
+        setSelectedMember(null);
+        fetchTeamMembers(pagination.page); // Refresh the list
+      } else {
+        setError(response.message || 'Failed to delete team member');
+        setShowDeleteModal(false);
+        setSelectedMember(null);
+      }
+    } catch (err) {
+      console.error('Error deleting team member:', err);
+      setError(err.message || 'Failed to delete team member. Please try again.');
+      setShowDeleteModal(false);
+      setSelectedMember(null);
+    }
+  };
+
+  // Handle status toggle
+  const toggleMemberStatus = async (member) => {
+    try {
+      const payload = {
+        first_name: member.first_name,
+        last_name: member.last_name,
+        phone: member.phone || '',
+        status: !member.status
+      };
+
+      const response = await api.patch(`/teams/${member._id}`, payload);
+      
+      if (response.status === 200) {
+        setSuccess(`Team member ${!member.status ? 'activated' : 'deactivated'} successfully!`);
+        fetchTeamMembers(pagination.page); // Refresh the list
+      } else {
+        setError(response.message || 'Failed to update status');
+      }
+    } catch (err) {
+      console.error('Error toggling status:', err);
+      setError(err.message || 'Failed to update status. Please try again.');
+    }
+  };
+
+  const handleEditClick = (member) => {
+    setEditingMember({
+      ...member,
+      phone: member.phone || '',
+      status: member.status ? 'true' : 'false' // Convert to string for select value
+    });
     setShowEditModal(true);
   };
 
-  const handleSaveEdit = (e) => {
-    e.preventDefault();
-    setTeamMembers(teamMembers.map(member => 
-      member.id === editingMember.id ? editingMember : member
-    ));
-    setShowEditModal(false);
-    setEditingMember(null);
-    alert('Team member updated successfully!');
-  };
-
-  const handleDeleteMember = (id) => {
-    setSelectedMember(id);
+  const handleDeleteClick = (member) => {
+    setSelectedMember(member);
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = () => {
-    setTeamMembers(teamMembers.filter(member => member.id !== selectedMember));
-    setShowDeleteModal(false);
-    setSelectedMember(null);
-    alert('Team member removed successfully!');
-  };
-
-  const toggleMemberStatus = (id) => {
-    setTeamMembers(teamMembers.map(member => 
-      member.id === id 
-        ? { ...member, status: member.status === 'active' ? 'inactive' : 'active' }
-        : member
-    ));
-  };
-
-  const handleViewProfile = (memberId) => {
-    const member = teamMembers.find(m => m.id === memberId);
+  const handleViewProfile = (member) => {
     setSelectedMember(member);
     setShowProfileModal(true);
   };
 
+  // Fixed filter function
   const filteredMembers = teamMembers.filter(member => {
-    const matchesSearch = member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         member.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         member.department.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesTab = activeTab === 'all' || member.role === activeTab || member.status === activeTab;
+    const searchLower = searchQuery.toLowerCase();
+    const fullName = `${member.first_name} ${member.last_name}`.toLowerCase();
+    const email = member.email?.toLowerCase() || '';
+    const role = member.role?.toLowerCase() || '';
+    
+    // Search filter
+    const matchesSearch = searchQuery === '' || 
+      fullName.includes(searchLower) ||
+      email.includes(searchLower) ||
+      role.includes(searchLower) ||
+      (member.phone && member.phone.toLowerCase().includes(searchLower));
+    
+    // Tab filter
+    let matchesTab = true;
+    if (activeTab !== 'all') {
+      switch (activeTab) {
+        case 'super admin':
+          matchesTab = role === 'super admin';
+          break;
+        case 'admin':
+          matchesTab = role === 'admin';
+          break;
+        case 'active':
+          matchesTab = member.status === true;
+          break;
+        case 'inactive':
+          matchesTab = member.status === false;
+          break;
+        default:
+          matchesTab = true;
+      }
+    }
+    
     return matchesSearch && matchesTab;
   });
 
   const getRoleColor = (role) => {
-    switch (role) {
-      case 'admin': return 'bg-purple-100 text-purple-800';
-      case 'moderator': return 'bg-blue-100 text-blue-800';
-      case 'member': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+    switch (role?.toLowerCase()) {
+      case 'super admin':
+      case 'admin':
+        return 'bg-purple-100 text-purple-800';
+      case 'moderator':
+        return 'bg-blue-100 text-blue-800';
+      case 'member':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getStatusColor = (status) => {
-    return status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+    return status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+  };
+
+  const getStatusText = (status) => {
+    return status ? 'Active' : 'Inactive';
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  // Pagination handlers
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= pagination.pages) {
+      fetchTeamMembers(page);
+    }
   };
 
   return (
@@ -196,6 +312,11 @@ export default function TeamsManagement() {
             <div>
               <h1 className="text-2xl md:text-3xl font-bold mb-2">Team Management</h1>
               <p className="text-primary-lighter">Manage your team members and their permissions</p>
+              {pagination.total > 0 && (
+                <p className="text-primary-lighter text-sm mt-1">
+                  Showing {filteredMembers.length} of {pagination.total} members
+                </p>
+              )}
             </div>
             <button
               onClick={() => setShowAddModal(true)}
@@ -207,13 +328,34 @@ export default function TeamsManagement() {
           </div>
         </div>
 
+        {/* Error/Success Messages */}
+        {error && (
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
+            <AlertCircle className="text-red-500" size={20} />
+            <p className="text-red-700">{error}</p>
+            <button onClick={() => setError('')} className="ml-auto text-red-500 hover:text-red-700">
+              <X size={18} />
+            </button>
+          </div>
+        )}
+
+        {success && (
+          <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
+            <Check className="text-green-500" size={20} />
+            <p className="text-green-700">{success}</p>
+            <button onClick={() => setSuccess('')} className="ml-auto text-green-500 hover:text-green-700">
+              <X size={18} />
+            </button>
+          </div>
+        )}
+
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm text-gray-600">Total Members</div>
-                <div className="text-2xl font-bold text-gray-900">{teamMembers.length}</div>
+                <div className="text-2xl font-bold text-gray-900">{pagination.total}</div>
               </div>
               <Users className="text-primary-dark" size={24} />
             </div>
@@ -223,7 +365,7 @@ export default function TeamsManagement() {
               <div>
                 <div className="text-sm text-gray-600">Active Members</div>
                 <div className="text-2xl font-bold text-green-600">
-                  {teamMembers.filter(m => m.status === 'active').length}
+                  {teamMembers.filter(m => m.status).length}
                 </div>
               </div>
               <Shield className="text-green-600" size={24} />
@@ -234,7 +376,7 @@ export default function TeamsManagement() {
               <div>
                 <div className="text-sm text-gray-600">Admins</div>
                 <div className="text-2xl font-bold text-purple-600">
-                  {teamMembers.filter(m => m.role === 'admin').length}
+                  {teamMembers.filter(m => m.role?.toLowerCase().includes('admin')).length}
                 </div>
               </div>
               <Briefcase className="text-purple-600" size={24} />
@@ -264,16 +406,16 @@ export default function TeamsManagement() {
                   All Members
                 </button>
                 <button
+                  onClick={() => setActiveTab('super admin')}
+                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${activeTab === 'super admin' ? 'bg-primary-dark text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+                >
+                  Super Admins
+                </button>
+                <button
                   onClick={() => setActiveTab('admin')}
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${activeTab === 'admin' ? 'bg-primary-dark text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
                 >
                   Admins
-                </button>
-                <button
-                  onClick={() => setActiveTab('moderator')}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${activeTab === 'moderator' ? 'bg-primary-dark text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-                >
-                  Moderators
                 </button>
                 <button
                   onClick={() => setActiveTab('active')}
@@ -301,105 +443,173 @@ export default function TeamsManagement() {
             </div>
           </div>
 
-          {/* Team Members Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Member</th>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Role</th>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Department</th>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Status</th>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Join Date</th>
-                  <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-gray-50">
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-primary-dark font-semibold">
-                          {member.avatar}
-                        </div>
-                        <div>
-                          <div className="font-medium text-gray-900">{member.name}</div>
-                          <div className="text-sm text-gray-600">{member.email}</div>
-                          <div className="text-sm text-gray-500">{member.phone}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(member.role)}`}>
-                        {member.role.charAt(0).toUpperCase() + member.role.slice(1)}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6">
-                      <div className="font-medium text-gray-900">{member.department}</div>
-                    </td>
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-2">
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(member.status)}`}>
-                          {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
-                        </span>
-                        <button
-                          onClick={() => toggleMemberStatus(member.id)}
-                          className="text-sm text-primary-dark hover:text-blue-800"
-                        >
-                          {member.status === 'active' ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6 text-gray-600">{member.joinDate}</td>
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleViewProfile(member.id)}
-                          className="p-1 text-gray-400 hover:text-primary-dark transition-colors"
-                          title="View Profile"
-                        >
-                          <Eye size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleEditMember(member)}
-                          className="p-1 text-gray-400 hover:text-green-600 transition-colors"
-                          title="Edit Member"
-                        >
-                          <Edit2 size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteMember(member.id)}
-                          className="p-1 text-gray-400 hover:text-red-600 transition-colors"
-                          title="Delete Member"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Empty State */}
-          {filteredMembers.length === 0 && (
-            <div className="p-12 text-center">
-              <Users className="mx-auto text-gray-400" size={48} />
-              <h3 className="mt-4 text-lg font-medium text-gray-900">No team members found</h3>
-              <p className="mt-2 text-gray-600">
-                {searchQuery ? 'Try adjusting your search terms' : 'Add your first team member to get started'}
-              </p>
-              {!searchQuery && (
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="mt-4 inline-flex items-center gap-2 bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors"
-                >
-                  <UserPlus size={18} />
-                  Add New Member
-                </button>
-              )}
+          {/* Loading State */}
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="animate-spin text-primary-dark" size={32} />
+              <span className="ml-3 text-gray-600">Loading team members...</span>
             </div>
+          ) : (
+            <>
+              {/* Team Members Table */}
+              {filteredMembers.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Member</th>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Role</th>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Contact</th>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Status</th>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Join Date</th>
+                        <th className="py-3 px-6 text-left text-sm font-medium text-gray-700">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {filteredMembers.map((member) => (
+                        <tr key={member._id} className="hover:bg-gray-50">
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-primary-dark font-semibold">
+                                {member.first_name?.[0]}{member.last_name?.[0]}
+                              </div>
+                              <div>
+                                <div className="font-medium text-gray-900">
+                                  {member.first_name} {member.last_name}
+                                </div>
+                                <div className="text-sm text-gray-600">{member.email}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-4 px-6">
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(member.role)}`}>
+                              {member.role}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6">
+                            <div className="text-sm text-gray-600">{member.phone || 'N/A'}</div>
+                          </td>
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(member.status)}`}>
+                                {getStatusText(member.status)}
+                              </span>
+                              <button
+                                onClick={() => toggleMemberStatus(member)}
+                                className="text-sm text-primary-dark hover:text-blue-800"
+                              >
+                                {member.status ? 'Deactivate' : 'Activate'}
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-4 px-6 text-gray-600">
+                            {formatDate(member.date)}
+                          </td>
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleViewProfile(member)}
+                                className="p-1 text-gray-400 hover:text-primary-dark transition-colors"
+                                title="View Profile"
+                              >
+                                <Eye size={18} />
+                              </button>
+                              <button
+                                onClick={() => handleEditClick(member)}
+                                className="p-1 text-gray-400 hover:text-green-600 transition-colors"
+                                title="Edit Member"
+                              >
+                                <Edit2 size={18} />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteClick(member)}
+                                className="p-1 text-gray-400 hover:text-red-600 transition-colors"
+                                title="Delete Member"
+                              >
+                                <Trash2 size={18} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                // Empty State
+                <div className="p-12 text-center">
+                  <Users className="mx-auto text-gray-400" size={48} />
+                  <h3 className="mt-4 text-lg font-medium text-gray-900">No team members found</h3>
+                  <p className="mt-2 text-gray-600">
+                    {searchQuery ? 'Try adjusting your search terms' : 'Add your first team member to get started'}
+                  </p>
+                  {!searchQuery && (
+                    <button
+                      onClick={() => setShowAddModal(true)}
+                      className="mt-4 inline-flex items-center gap-2 bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors"
+                    >
+                      <UserPlus size={18} />
+                      Add New Member
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Pagination */}
+              {pagination.pages > 1 && (
+                <div className="px-6 py-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm text-gray-600">
+                      Page {pagination.page} of {pagination.pages}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handlePageChange(pagination.page - 1)}
+                        disabled={pagination.page <= 1}
+                        className="px-3 py-1 border border-gray-300 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Previous
+                      </button>
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: Math.min(5, pagination.pages) }, (_, i) => {
+                          let pageNum;
+                          if (pagination.pages <= 5) {
+                            pageNum = i + 1;
+                          } else if (pagination.page <= 3) {
+                            pageNum = i + 1;
+                          } else if (pagination.page >= pagination.pages - 2) {
+                            pageNum = pagination.pages - 4 + i;
+                          } else {
+                            pageNum = pagination.page - 2 + i;
+                          }
+                          
+                          return (
+                            <button
+                              key={i}
+                              onClick={() => handlePageChange(pageNum)}
+                              className={`w-8 h-8 rounded text-sm ${
+                                pagination.page === pageNum
+                                  ? 'bg-primary-dark text-white'
+                                  : 'border border-gray-300 hover:bg-gray-50'
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        onClick={() => handlePageChange(pagination.page + 1)}
+                        disabled={pagination.page >= pagination.pages}
+                        className="px-3 py-1 border border-gray-300 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -407,7 +617,7 @@ export default function TeamsManagement() {
       {/* Add Member Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-bold text-gray-900">Add New Team Member</h2>
@@ -421,20 +631,39 @@ export default function TeamsManagement() {
               
               <form onSubmit={handleAddMember}>
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={newMember.name}
-                      onChange={(e) => setNewMember({...newMember, name: e.target.value})}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter full name"
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={newMember.first_name}
+                        onChange={(e) => setNewMember({...newMember, first_name: e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter first name"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={newMember.last_name}
+                        onChange={(e) => setNewMember({...newMember, last_name: e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter last name"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Email Address *
+                    </label>
                     <input
                       type="email"
                       required
@@ -446,7 +675,9 @@ export default function TeamsManagement() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Phone Number
+                    </label>
                     <input
                       type="tel"
                       value={newMember.phone}
@@ -456,44 +687,19 @@ export default function TeamsManagement() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                      <select
-                        value={newMember.role}
-                        onChange={(e) => setNewMember({...newMember, role: e.target.value})}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      >
-                        {roles.map(role => (
-                          <option key={role} value={role}>
-                            {role.charAt(0).toUpperCase() + role.slice(1)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                      <select
-                        value={newMember.department}
-                        onChange={(e) => setNewMember({...newMember, department: e.target.value})}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      >
-                        <option value="">Select Department</option>
-                        {departments.map(dept => (
-                          <option key={dept} value={dept}>{dept}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Join Date</label>
-                    <input
-                      type="date"
-                      value={newMember.joinDate}
-                      onChange={(e) => setNewMember({...newMember, joinDate: e.target.value})}
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Role *
+                    </label>
+                    <select
+                      value={newMember.role}
+                      onChange={(e) => setNewMember({...newMember, role: e.target.value})}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
+                    >
+                      {roles.map(role => (
+                        <option key={role} value={role}>{role}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
@@ -522,7 +728,7 @@ export default function TeamsManagement() {
       {/* Edit Member Modal */}
       {showEditModal && editingMember && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-bold text-gray-900">Edit Team Member</h2>
@@ -536,30 +742,50 @@ export default function TeamsManagement() {
               
               <form onSubmit={handleSaveEdit}>
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={editingMember.name}
-                      onChange={(e) => setEditingMember({...editingMember, name: e.target.value})}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editingMember.first_name}
+                        onChange={(e) => setEditingMember({...editingMember, first_name: e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editingMember.last_name}
+                        onChange={(e) => setEditingMember({...editingMember, last_name: e.target.value})}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Email Address
+                    </label>
                     <input
                       type="email"
-                      required
                       value={editingMember.email}
-                      onChange={(e) => setEditingMember({...editingMember, email: e.target.value})}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      disabled
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50"
                     />
+                    <p className="text-sm text-gray-500 mt-1">Email cannot be changed</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Phone Number
+                    </label>
                     <input
                       type="tel"
                       value={editingMember.phone}
@@ -568,44 +794,30 @@ export default function TeamsManagement() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                      <select
-                        value={editingMember.role}
-                        onChange={(e) => setEditingMember({...editingMember, role: e.target.value})}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      >
-                        {roles.map(role => (
-                          <option key={role} value={role}>
-                            {role.charAt(0).toUpperCase() + role.slice(1)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                      <select
-                        value={editingMember.department}
-                        onChange={(e) => setEditingMember({...editingMember, department: e.target.value})}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      >
-                        {departments.map(dept => (
-                          <option key={dept} value={dept}>{dept}</option>
-                        ))}
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Role
+                    </label>
+                    <input
+                      type="text"
+                      value={editingMember.role}
+                      disabled
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50"
+                    />
+                    <p className="text-sm text-gray-500 mt-1">Role cannot be changed</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Status
+                    </label>
                     <select
                       value={editingMember.status}
                       onChange={(e) => setEditingMember({...editingMember, status: e.target.value})}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
                     </select>
                   </div>
                 </div>
@@ -632,7 +844,7 @@ export default function TeamsManagement() {
       )}
 
       {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
+      {showDeleteModal && selectedMember && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
             <div className="p-6">
@@ -642,7 +854,7 @@ export default function TeamsManagement() {
                 </div>
                 <h2 className="text-xl font-bold text-gray-900 mb-2">Remove Team Member</h2>
                 <p className="text-gray-600 mb-6">
-                  Are you sure you want to remove this team member? This action cannot be undone.
+                  Are you sure you want to remove <span className="font-semibold">{selectedMember.first_name} {selectedMember.last_name}</span>? This action cannot be undone.
                 </p>
                 <div className="flex justify-center gap-3">
                   <button
@@ -652,7 +864,7 @@ export default function TeamsManagement() {
                     Cancel
                   </button>
                   <button
-                    onClick={confirmDelete}
+                    onClick={handleDeleteMember}
                     className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                   >
                     Remove Member
@@ -683,16 +895,18 @@ export default function TeamsManagement() {
                 {/* Profile Header */}
                 <div className="flex flex-col items-center text-center">
                   <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-primary-dark text-2xl font-bold mb-4">
-                    {selectedMember.avatar}
+                    {selectedMember.first_name?.[0]}{selectedMember.last_name?.[0]}
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900">{selectedMember.name}</h3>
-                  <p className="text-sm text-gray-600">{selectedMember.department} Department</p>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    {selectedMember.first_name} {selectedMember.last_name}
+                  </h3>
+                  <p className="text-sm text-gray-600">{selectedMember.email}</p>
                   <div className="flex items-center gap-2 mt-2">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getRoleColor(selectedMember.role)}`}>
-                      {selectedMember.role.charAt(0).toUpperCase() + selectedMember.role.slice(1)}
+                      {selectedMember.role}
                     </span>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedMember.status)}`}>
-                      {selectedMember.status.charAt(0).toUpperCase() + selectedMember.status.slice(1)}
+                      {getStatusText(selectedMember.status)}
                     </span>
                   </div>
                 </div>
@@ -708,42 +922,27 @@ export default function TeamsManagement() {
                         <p className="font-medium">{selectedMember.email}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Phone className="text-gray-400" size={18} />
-                      <div>
-                        <p className="text-sm text-gray-600">Phone</p>
-                        <p className="font-medium">{selectedMember.phone}</p>
-                      </div>
-                    </div>
-                    {selectedMember.location && (
+                    {selectedMember.phone && (
                       <div className="flex items-center gap-3">
-                        <Globe className="text-gray-400" size={18} />
+                        <Phone className="text-gray-400" size={18} />
                         <div>
-                          <p className="text-sm text-gray-600">Location</p>
-                          <p className="font-medium">{selectedMember.location}</p>
+                          <p className="text-sm text-gray-600">Phone</p>
+                          <p className="font-medium">{selectedMember.phone}</p>
                         </div>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Bio */}
-                {selectedMember.bio && (
-                  <div className="space-y-4">
-                    <h4 className="font-medium text-gray-900">Bio</h4>
-                    <p className="text-gray-600 text-sm">{selectedMember.bio}</p>
-                  </div>
-                )}
-
                 {/* Member Details */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-gray-50 p-3 rounded-lg">
-                    <p className="text-sm text-gray-600">Join Date</p>
-                    <p className="font-medium">{selectedMember.joinDate}</p>
+                    <p className="text-sm text-gray-600">Member ID</p>
+                    <p className="font-medium text-xs truncate">{selectedMember._id}</p>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-lg">
-                    <p className="text-sm text-gray-600">Last Active</p>
-                    <p className="font-medium">{selectedMember.lastActive || 'N/A'}</p>
+                    <p className="text-sm text-gray-600">Join Date</p>
+                    <p className="font-medium">{formatDate(selectedMember.date)}</p>
                   </div>
                 </div>
 
@@ -753,7 +952,7 @@ export default function TeamsManagement() {
                     <button
                       onClick={() => {
                         setShowProfileModal(false);
-                        handleEditMember(selectedMember);
+                        handleEditClick(selectedMember);
                       }}
                       className="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                     >
@@ -762,7 +961,7 @@ export default function TeamsManagement() {
                     <button
                       onClick={() => {
                         setShowProfileModal(false);
-                        handleDeleteMember(selectedMember.id);
+                        handleDeleteClick(selectedMember);
                       }}
                       className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
                     >
